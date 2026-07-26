@@ -1,0 +1,75 @@
+C51 COMPILER V9.60.7.0   MAIN                                                              07/26/2026 18:03:30 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE MAIN
+OBJECT MODULE PLACED IN .\Objects\main.obj
+COMPILER INVOKED BY: C:\Users\alanf\AppData\Local\Keil_v5\C51\BIN\C51.EXE Src\main.c OPTIMIZE(8,SPEED) BROWSE INCDIR(.\I
+                    -nc;.\Inc;.\Src) DEBUG OBJECTEXTEND PRINT(.\Listings\main.lst) TABS(2) OBJECT(.\Objects\main.obj)
+
+line level    source
+
+   1          #include "globals.h"
+   2          #include "stepper.h"
+   3          #include "ultrasonic.h"
+   4          
+   5          void delay(unsigned char us)
+   6          {
+   7   1          unsigned char r,s;
+   8   1      
+   9   1          for(r=0;r<us;r++)
+  10   1              for(s=0;s<249;s++);
+  11   1      }
+  12          
+  13          void ldr(void)
+  14          {
+  15   1          if(ldrs==1)
+  16   1          {
+  17   2              led1=0;
+  18   2              led2=0;
+  19   2      
+  20   2              get_range();
+  21   2      
+  22   2              delay(10);
+  23   2          }
+  24   1          else
+  25   1          {
+  26   2              led1=1;
+  27   2              led2=1;
+  28   2      
+  29   2              Stepper_rotate(0);
+  30   2      
+  31   2              delay(10);
+  32   2          }
+  33   1      }
+  34          
+  35          void main(void)
+  36          {
+  37   1          TMOD = 0x09;
+  38   1          TR0 = 1;
+  39   1      
+  40   1          TH0 = 0x00;
+  41   1          TL0 = 0x00;
+  42   1      
+  43   1          echo = 1;
+  44   1      
+  45   1          while(1)
+  46   1          {
+  47   2              ldr();
+  48   2          }
+  49   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =     62    ----
+   CONSTANT SIZE    =   ----    ----
+C51 COMPILER V9.60.7.0   MAIN                                                              07/26/2026 18:03:30 PAGE 2   
+
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =   ----    ----
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

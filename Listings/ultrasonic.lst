@@ -1,0 +1,94 @@
+C51 COMPILER V9.60.7.0   ULTRASONIC                                                        07/26/2026 18:03:31 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE ULTRASONIC
+OBJECT MODULE PLACED IN .\Objects\ultrasonic.obj
+COMPILER INVOKED BY: C:\Users\alanf\AppData\Local\Keil_v5\C51\BIN\C51.EXE Src\ultrasonic.c OPTIMIZE(8,SPEED) BROWSE INCD
+                    -IR(.\Inc;.\Inc;.\Src) DEBUG OBJECTEXTEND PRINT(.\Listings\ultrasonic.lst) TABS(2) OBJECT(.\Objects\ultrasonic.obj)
+
+line level    source
+
+   1          #include <intrins.h>
+   2          
+   3          #include "globals.h"
+   4          #include "stepper.h"
+   5          #include "ultrasonic.h"
+   6          
+   7          int angle = 0;
+   8          
+   9          void send_pulse(void)
+  10          {
+  11   1          TH0 = 0x00;
+  12   1          TL0 = 0x00;
+  13   1      
+  14   1          trig = 0;
+  15   1      
+  16   1          trig = 1;
+  17   1      
+  18   1          _nop_(); _nop_(); _nop_(); _nop_(); _nop_();
+  19   1          _nop_(); _nop_(); _nop_(); _nop_(); _nop_();
+  20   1      
+  21   1          trig = 0;
+  22   1      }
+  23          
+  24          void get_range(void)
+  25          {
+  26   1          static float range_sum = 0;
+  27   1          static int counter = 0;
+  28   1      
+  29   1          float range;
+  30   1          float range_avg;
+  31   1          int timerval;
+  32   1      
+  33   1          send_pulse();
+  34   1      
+  35   1          while(INT0==0);
+  36   1          while(INT0==1);
+  37   1      
+  38   1          timerval = TH0;
+  39   1          timerval = (timerval<<8) | TL0;
+  40   1      
+  41   1          TH0 = 0xFF;
+  42   1          TL0 = 0xFF;
+  43   1      
+  44   1          if(timerval < 35000)
+  45   1              range = timerval/59;
+  46   1          else
+  47   1              range = 0;
+  48   1      
+  49   1          range_sum += range;
+  50   1          counter++;
+  51   1      
+  52   1          if(counter==20)
+  53   1          {
+  54   2              range_avg = range_sum/20;
+C51 COMPILER V9.60.7.0   ULTRASONIC                                                        07/26/2026 18:03:31 PAGE 2   
+
+  55   2      
+  56   2              angle = (range_avg-7)*22;
+  57   2      
+  58   2              if(angle>45)
+  59   2                  Stepper_rotate(45);
+  60   2              else if(angle<-45)
+  61   2                  Stepper_rotate(-45);
+  62   2              else
+  63   2                  Stepper_rotate(angle);
+  64   2      
+  65   2              counter=0;
+  66   2              range_sum=0;
+  67   2          }
+  68   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    266    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =      8       8
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)

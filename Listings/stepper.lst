@@ -1,0 +1,88 @@
+C51 COMPILER V9.60.7.0   STEPPER                                                           07/26/2026 18:03:31 PAGE 1   
+
+
+C51 COMPILER V9.60.7.0, COMPILATION OF MODULE STEPPER
+OBJECT MODULE PLACED IN .\Objects\stepper.obj
+COMPILER INVOKED BY: C:\Users\alanf\AppData\Local\Keil_v5\C51\BIN\C51.EXE Src\stepper.c OPTIMIZE(8,SPEED) BROWSE INCDIR(
+                    -.\Inc;.\Inc;.\Src) DEBUG OBJECTEXTEND PRINT(.\Listings\stepper.lst) TABS(2) OBJECT(.\Objects\stepper.obj)
+
+line level    source
+
+   1          #include "globals.h"
+   2          #include "stepper.h"
+   3          
+   4          int currentAngle = 0;
+   5          
+   6          void stepper_half_drive(int step)
+   7          {
+   8   1          switch(step)
+   9   1          {
+  10   2              case 0: IN=0x88; delay(2); break;
+  11   2              case 1: IN=0xCC; delay(2); break;
+  12   2              case 2: IN=0x44; delay(2); break;
+  13   2              case 3: IN=0x66; delay(2); break;
+  14   2              case 4: IN=0x22; delay(2); break;
+  15   2              case 5: IN=0x33; delay(2); break;
+  16   2              case 6: IN=0x11; delay(2); break;
+  17   2              case 7: IN=0x99; delay(2); break;
+  18   2          }
+  19   1      }
+  20          
+  21          void stepper_step_angle(int angle,int direction)
+  22          {
+  23   1          float anglepersequence = 0.703125;
+  24   1          int numberofsequences = (int)(angle/anglepersequence);
+  25   1      
+  26   1          int seq,step;
+  27   1      
+  28   1          for(seq=0;seq<numberofsequences;seq++)
+  29   1          {
+  30   2              if(direction==0)
+  31   2              {
+  32   3                  for(step=7;step>=0;step--)
+  33   3                      stepper_half_drive(step);
+  34   3              }
+  35   2              else
+  36   2              {
+  37   3                  for(step=0;step<8;step++)
+  38   3                      stepper_half_drive(step);
+  39   3              }
+  40   2          }
+  41   1      }
+  42          
+  43          void Stepper_rotate(int angle)
+  44          {
+  45   1          int changeinangle = angle-currentAngle;
+  46   1      
+  47   1          if(changeinangle>0)
+  48   1          {
+  49   2              stepper_step_angle(changeinangle,0);
+  50   2              currentAngle=angle;
+  51   2          }
+  52   1          else if(changeinangle<0)
+  53   1          {
+  54   2              changeinangle=-changeinangle;
+C51 COMPILER V9.60.7.0   STEPPER                                                           07/26/2026 18:03:31 PAGE 2   
+
+  55   2              stepper_step_angle(changeinangle,1);
+  56   2              currentAngle=angle;
+  57   2          }
+  58   1          else
+  59   1          {
+  60   2              IN=0x00;
+  61   2          }
+  62   1      }
+
+
+MODULE INFORMATION:   STATIC OVERLAYABLE
+   CODE SIZE        =    310    ----
+   CONSTANT SIZE    =   ----    ----
+   XDATA SIZE       =   ----    ----
+   PDATA SIZE       =   ----    ----
+   DATA SIZE        =      2      16
+   IDATA SIZE       =   ----    ----
+   BIT SIZE         =   ----    ----
+END OF MODULE INFORMATION.
+
+
+C51 COMPILATION COMPLETE.  0 WARNING(S),  0 ERROR(S)
